@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Read English</title>
+<meta name="theme-color" content="#2f5d50">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{
+  --bg:#f6f3ec; --card:#fffdf8; --ink:#22201c; --muted:#6f6a60; --line:#e4ddcf;
+  --acc:#2f5d50; --acc2:#e8f0ec; --hl:#ffe9a8; --warn:#a4462e;
+  --fs:19px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#191b1a; --card:#222524; --ink:#ece8df; --muted:#a19c91; --line:#343836;
+    --acc:#7fc1a9; --acc2:#26332e; --hl:#5a4a1a; --warn:#e08a70; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1;font-weight:700;letter-spacing:.2px}
+header h1 span{color:var(--acc)}
+.tabbtn{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:7px 13px;font-size:14px}
+.tabbtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:760px;margin:0 auto;padding:14px 16px 140px}
+body.sh main{padding-bottom:66vh}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 13px;font-size:14px}
+.chip.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;
+  display:block;width:100%;text-align:left}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+.meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:6px}
+.tag{background:var(--acc2);color:var(--acc);border-radius:8px;padding:2px 8px;font-weight:600}
+.done{color:var(--acc)}
+.hint{background:var(--acc2);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.45;margin-bottom:14px}
+.reader-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.reader-top .sp{flex:1}
+.small{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 11px;font-size:14px}
+article{font-family:Georgia,"Times New Roman",serif;font-size:var(--fs);line-height:1.7;
+  -webkit-user-select:text;user-select:text}
+article h2{font-size:1.35em;line-height:1.25;margin:.3em 0 .6em}
+article p{margin:0 0 1em}
+::selection{background:var(--hl)}
+.finish{margin:20px 0;width:100%;padding:12px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-size:16px}
+
+/* Нижняя панель словаря */
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);
+  border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);max-height:62vh;display:flex;flex-direction:column;
+  transform:translateY(105%);transition:transform .22s ease;padding-bottom:env(safe-area-inset-bottom)}
+#sheet.open{transform:none}
+.sh-head{display:flex;align-items:flex-start;gap:8px;padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+.sh-word{flex:1;min-width:0}
+.sh-word b{font-size:22px;font-family:Georgia,serif;word-break:break-word}
+.sh-word .ph{color:var(--muted);font-size:14px;margin-left:6px}
+.icon{border:0;background:var(--acc2);color:var(--acc);border-radius:50%;width:36px;height:36px;font-size:17px;flex:none}
+.sh-body{overflow:auto;padding:10px 16px 6px;-webkit-overflow-scrolling:touch}
+.pos{font-style:italic;color:var(--acc);font-weight:600;margin:10px 0 4px}
+.def{margin:0 0 6px 0;line-height:1.45}
+.def .ex{display:block;color:var(--muted);font-style:italic;font-size:14px;margin-top:2px}
+.syn{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.note{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.err{color:var(--warn)}
+.sh-actions{display:flex;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font-size:14px}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.trans{background:var(--acc2);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:16px;line-height:1.45}
+.links{font-size:13px;margin:10px 0 4px;color:var(--muted)}
+.links a{color:var(--acc);margin-right:10px}
+.wordbtn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 9px;margin:3px 4px 3px 0;font-family:Georgia,serif}
+.lookbtn{position:fixed;z-index:25;display:none;background:var(--acc);color:#fff;border:0;border-radius:20px;
+  padding:8px 14px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+
+/* Словарик */
+.vrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.vrow .t{flex:1;min-width:0}
+.vrow b{font-family:Georgia,serif;font-size:17px}
+.vrow .d{font-size:14px;color:var(--muted);line-height:1.4;margin-top:2px}
+.vrow .r{font-size:14px;margin-top:2px}
+.x{border:0;background:none;color:var(--muted);font-size:18px;padding:2px 6px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:220px;font-family:Georgia,serif}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <h1>Read <span>English</span></h1>
+  <button class="tabbtn on" data-tab="texts">Тексты</button>
+  <button class="tabbtn" data-tab="vocab">Мои слова <span id="vcount"></span></button>
+</header>
+<main id="main"></main>
+
+<button class="lookbtn" id="lookbtn">📖 Значение</button>
+
+<div id="sheet" aria-live="polite">
+  <div class="sh-head">
+    <div class="sh-word"><b id="shWord"></b><span class="ph" id="shPh"></span></div>
+    <button class="icon" id="shSpeak" title="Произнести">🔊</button>
+    <button class="icon" id="shClose" title="Закрыть">✕</button>
+  </div>
+  <div class="sh-body" id="shBody"></div>
+  <div class="sh-actions">
+    <button class="btn main" id="shTrans">🇷🇺 Перевести</button>
+    <button class="btn" id="shSave">☆ В мои слова</button>
+  </div>
+</div>
+
+<script src="texts.js"></script>
+<script>
+'use strict';
+const CATS = {all:'Все', home:'Быт', it:'ИТ', tech:'Технологии', law:'Право', travel:'Путешествия', health:'Здоровье', biz:'Бизнес и деньги', sci:'Наука и природа', mine:'Мои тексты'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- хранилище ----------
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('re_'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('re_'+k, JSON.stringify(v)); }catch(e){} }
+};
+let state = {
+  tab:'texts', cat: store.get('cat','all'), lvl: store.get('lvl','all'), openId:null,
+  fs: store.get('fs', 19),
+  done: store.get('done', {}),
+  vocab: store.get('vocab', []),
+  mine: store.get('mine', [])
+};
+document.documentElement.style.setProperty('--fs', state.fs+'px');
+const allTexts = () => window.TEXTS.concat(state.mine);
+
+// ---------- экраны ----------
+function render(){
+  document.querySelectorAll('.tabbtn').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
+  $('#vcount').textContent = state.vocab.length ? '('+state.vocab.length+')' : '';
+  hideLook(); closeSheet();
+  if (state.tab === 'vocab') return renderVocab();
+  if (state.tab === 'add') return renderAdd();
+  if (state.openId) return renderReader();
+  renderList();
+}
+
+function renderList(){
+  const LV = ['A2','B1','B2','C1'];
+  const list = allTexts().filter(t => (state.cat === 'all' || (state.cat === 'mine' ? t.mineFlag : t.cat === state.cat))
+      && (state.lvl === 'all' || t.level === state.lvl || (t.mineFlag && !t.level)))
+    .sort((a,b) => (LV.indexOf(a.level)+9)%9 - (LV.indexOf(b.level)+9)%9);
+  let h = `<div class="hint">Откройте текст и выделите слово или фразу, чтобы увидеть значение из английского словаря. Можно просто нажать на слово. Перевод на русский по отдельной кнопке.</div>`;
+  h += '<div class="chips">' + Object.keys(CATS).map(k =>
+    `<button class="chip ${state.cat===k?'on':''}" data-cat="${k}">${CATS[k]}</button>`).join('') + '</div>';
+  h += '<div class="chips">' + ['all'].concat(LV).map(k =>
+    `<button class="chip ${state.lvl===k?'on':''}" data-lvl="${k}">${k==='all'?'Любой уровень':k}</button>`).join('') + '</div>';
+  const read = list.filter(t => state.done[t.id]).length;
+  h += `<div class="note" style="margin:-4px 0 12px">Текстов: ${list.length}, прочитано: ${read}</div>`;
+  if (state.cat === 'mine' || state.cat === 'all')
+    h += `<button class="card" data-add="1"><h3>＋ Добавить свой текст</h3><p>Вставьте новость или статью на английском, и читайте её со словарём.</p></button>`;
+  if (!list.length) h += `<div class="empty">Здесь пока пусто.</div>`;
+  for (const t of list){
+    const first = t.body.trim().split(/\s+/).slice(0, 22).join(' ');
+    h += `<button class="card" data-open="${esc(t.id)}">
+      <div class="meta"><span class="tag">${CATS[t.cat]||''}</span>${t.level?'<span>'+esc(t.level)+'</span>':''}
+      ${state.done[t.id]?'<span class="done">✓ прочитано</span>':''}</div>
+      <h3>${esc(t.title)}</h3><p>${esc(first)}…</p></button>`;
+  }
+  $('#main').innerHTML = h;
+}
+
+function renderReader(){
+  const t = allTexts().find(x => x.id === state.openId);
+  if (!t){ state.openId = null; return renderList(); }
+  const paras = t.body.split(/\n\s*\n|\r?\n/).map(p => p.trim()).filter(Boolean);
+  let h = `<div class="reader-top">
+    <button class="small" id="back">← Назад</button><span class="sp"></span>
+    <button class="small" id="fsm" title="Мельче">A−</button><button class="small" id="fsp" title="Крупнее">A+</button>
+    ${t.mineFlag?'<button class="small" id="del" title="Удалить текст">🗑</button>':''}
+  </div>
+  <div class="meta"><span class="tag">${CATS[t.cat]||''}</span>${t.level?'<span>'+esc(t.level)+'</span>':''}</div>
+  <article id="art"><h2>${esc(t.title)}</h2>${paras.map(p => '<p>'+esc(p)+'</p>').join('')}</article>
+  <button class="finish" id="finish">${state.done[t.id] ? '✓ Прочитано' : 'Я прочитал(а) текст'}</button>`;
+  $('#main').innerHTML = h;
+  window.scrollTo(0,0);
+}
+
+function renderVocab(){
+  let h = '';
+  if (!state.vocab.length) h = `<div class="empty">Пока нет сохранённых слов.<br>Нажмите «☆ В мои слова» в окне словаря.</div>`;
+  else {
+    h = `<div class="hint">Слов: ${state.vocab.length}. Нажмите на слово, чтобы снова открыть словарь.</div>`;
+    for (const v of state.vocab.slice().reverse()){
+      h += `<div class="vrow"><div class="t"><b data-look="${esc(v.w)}">${esc(v.w)}</b>
+        ${v.d?'<div class="d">'+esc(v.d)+'</div>':''}${v.r?'<div class="r">🇷🇺 '+esc(v.r)+'</div>':''}</div>
+        <button class="x" data-say="${esc(v.w)}">🔊</button><button class="x" data-rm="${esc(v.w)}">✕</button></div>`;
+    }
+  }
+  $('#main').innerHTML = h;
+}
+
+function renderAdd(){
+  $('#main').innerHTML = `<div class="reader-top"><button class="small" id="back">← Назад</button></div>
+  <h2 style="margin:6px 0">Свой текст</h2>
+  <div class="hint">Скопируйте английскую новость или статью из любого сайта и вставьте сюда. Текст сохранится только на этом устройстве.</div>
+  <label>Заголовок</label><input type="text" id="aTitle" placeholder="Например: BBC news about space">
+  <label>Тема</label>
+  <div class="chips" id="aCat">${['home','it','tech','law','travel','health','biz','sci','mine'].map(k=>`<button class="chip ${k==='mine'?'on':''}" data-acat="${k}">${CATS[k]}</button>`).join('')}</div>
+  <label>Текст</label><textarea id="aBody" placeholder="Paste English text here…"></textarea>
+  <button class="finish" id="aSave">Сохранить и читать</button>`;
+}
+
+// ---------- клики по экрану ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,[data-look]');
+  if (!b) return;
+  if (b.dataset.tab){ state.tab = b.dataset.tab; state.openId = null; return render(); }
+  if (b.dataset.cat){ state.cat = b.dataset.cat; store.set('cat', state.cat); return renderList(); }
+  if (b.dataset.lvl){ state.lvl = b.dataset.lvl; store.set('lvl', state.lvl); return renderList(); }
+  if (b.dataset.open){ state.openId = b.dataset.open; return render(); }
+  if (b.dataset.add){ state.tab = 'add'; return render(); }
+  if (b.dataset.acat){ document.querySelectorAll('[data-acat]').forEach(x => x.classList.toggle('on', x===b)); return; }
+  if (b.dataset.look){ return lookup(b.dataset.look); }
+  if (b.dataset.say){ return speak(b.dataset.say); }
+  if (b.dataset.rm){ state.vocab = state.vocab.filter(v => v.w !== b.dataset.rm); store.set('vocab', state.vocab); return render(); }
+  switch (b.id){
+    case 'back': state.tab = 'texts'; state.openId = null; return render();
+    case 'fsm': case 'fsp':
+      state.fs = Math.max(14, Math.min(30, state.fs + (b.id==='fsp'?2:-2))); store.set('fs', state.fs);
+      document.documentElement.style.setProperty('--fs', state.fs+'px'); return;
+    case 'finish': state.done[state.openId] = !state.done[state.openId]; store.set('done', state.done);
+      b.textContent = state.done[state.openId] ? '✓ Прочитано' : 'Я прочитал(а) текст'; return;
+    case 'del':
+      if (!confirm('Удалить этот текст?')) return;
+      state.mine = state.mine.filter(t => t.id !== state.openId); store.set('mine', state.mine);
+      state.openId = null; return render();
+    case 'aSave': {
+      const body = $('#aBody').value.trim();
+      if (body.length < 20){ alert('Вставьте текст подлиннее.'); return; }
+      const cat = (document.querySelector('[data-acat].on')||{}).dataset?.acat || 'mine';
+      const t = { id:'m'+Date.now(), cat, mineFlag:1, level:'',
+        title: $('#aTitle').value.trim() || body.split(/\s+/).slice(0,6).join(' ')+'…', body };
+      state.mine.push(t); store.set('mine', state.mine);
+      state.tab = 'texts'; state.openId = t.id; return render();
+    }
+  }
+});
+
+// ---------- выделение и нажатие на слово ----------
+const isWordChar = ch => /[A-Za-z'’\-]/.test(ch);
+function inArticle(node){ const a = $('#art'); return a && node && a.contains(node); }
+function selText(){
+  const s = window.getSelection();
+  if (!s || s.isCollapsed || !s.rangeCount) return '';
+  if (!inArticle(s.anchorNode)) return '';
+  return s.toString().replace(/\s+/g,' ').trim();
+}
+function cleanPhrase(t){
+  return t.replace(/[“”"«»()\[\]{}.,;:!?…]+/g,' ').replace(/[’]/g,"'").replace(/^['\-\s]+|['\-\s]+$/g,'').replace(/\s+/g,' ').trim();
+}
+
+// Кнопка «Значение» рядом с выделением (на телефоне выделение тянут пальцем)
+let selTimer = null;
+document.addEventListener('selectionchange', () => {
+  clearTimeout(selTimer);
+  selTimer = setTimeout(() => {
+    const t = selText();
+    if (!t || t.length > 200 || ($('#sheet').classList.contains('open') && cleanPhrase(t) === cur.phrase)){ hideLook(); return; }
+    const r = window.getSelection().getRangeAt(0).getBoundingClientRect();
+    const btn = $('#lookbtn');
+    btn.style.display = 'block';
+    const sh = $('#sheet'), limit = sh.classList.contains('open') ? sh.getBoundingClientRect().top : innerHeight;
+    const top = r.bottom + 10 + 44 < limit ? r.bottom + 10 : Math.max(60, Math.min(r.top, limit) - 50);
+    btn.style.top = top + 'px';
+    btn.style.left = Math.max(10, Math.min(innerWidth - 140, r.left + r.width/2 - 60)) + 'px';
+  }, 250);
+});
+function hideLook(){ $('#lookbtn').style.display = 'none'; }
+$('#lookbtn').addEventListener('mousedown', e => e.preventDefault());
+$('#lookbtn').addEventListener('click', () => {
+  const t = cleanPhrase(selText()); hideLook();
+  if (t) lookup(t);
+});
+
+// На компьютере: отпустили мышь после выделения — сразу открываем словарь
+document.addEventListener('mouseup', e => {
+  if (!inArticle(e.target)) return;
+  setTimeout(() => {
+    const t = cleanPhrase(selText());
+    if (t && t.length <= 200){ hideLook(); lookup(t); }
+  }, 10);
+});
+
+// Короткое нажатие на слово без выделения — берём это слово
+document.addEventListener('click', e => {
+  if (!inArticle(e.target) || selText()) return;
+  let node, off;
+  if (document.caretPositionFromPoint){ const p = document.caretPositionFromPoint(e.clientX, e.clientY); if (p){ node = p.offsetNode; off = p.offset; } }
+  else if (document.caretRangeFromPoint){ const r = document.caretRangeFromPoint(e.clientX, e.clientY); if (r){ node = r.startContainer; off = r.startOffset; } }
+  if (!node || node.nodeType !== 3) return;
+  const s = node.textContent;
+  let a = off, b = off;
+  while (a > 0 && isWordChar(s[a-1])) a--;
+  while (b < s.length && isWordChar(s[b])) b++;
+  const w = cleanPhrase(s.slice(a, b));
+  if (!w || !/[A-Za-z]/.test(w)) return;
+  const range = document.createRange(); range.setStart(node, a); range.setEnd(node, b);
+  const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+  hideLook();
+  lookup(w);
+});
+
+// ---------- словарь ----------
+const cache = {};
+let cur = { phrase:'', def:'', trans:'' };
+
+function candidates(w){
+  const lw = w.toLowerCase().replace(/'s$/,'');
+  const out = [lw];
+  const add = x => { if (x && x.length > 1 && !out.includes(x)) out.push(x); };
+  if (lw.includes(' ')){            // фразовый глагол: turned up -> turn up
+    const [f, ...rest] = lw.split(' ');
+    candidates(f).slice(1).forEach(x => add(x + ' ' + rest.join(' ')));
+    return out.slice(0, 5);
+  }
+  if (lw.endsWith('ies')) add(lw.slice(0,-3)+'y');
+  if (lw.endsWith('ied')) add(lw.slice(0,-3)+'y');
+  if (lw.endsWith('es')) add(lw.slice(0,-2));
+  if (lw.endsWith('s') && !lw.endsWith('ss')) add(lw.slice(0,-1));
+  if (lw.endsWith('ed')){ add(lw.slice(0,-2)); add(lw.slice(0,-1)); if (/(.)\1ed$/.test(lw)) add(lw.slice(0,-3)); }
+  if (lw.endsWith('ing')){ add(lw.slice(0,-3)); add(lw.slice(0,-3)+'e'); if (/(.)\1ing$/.test(lw)) add(lw.slice(0,-4)); }
+  if (lw.endsWith('ly')) add(lw.slice(0,-2));
+  if (lw.endsWith('er')) { add(lw.slice(0,-2)); add(lw.slice(0,-1)); }
+  if (lw.endsWith('est')) { add(lw.slice(0,-3)); add(lw.slice(0,-2)); }
+  if (lw.endsWith('n\'t')) add(lw);
+  return out.slice(0, 5);
+}
+
+async function fetchDef(w){
+  if (cache[w] !== undefined) return cache[w];
+  const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w));
+  if (r.status === 404){ cache[w] = null; return null; }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json();
+  cache[w] = Array.isArray(j) && j.length ? j : null;
+  return cache[w];
+}
+
+function openSheet(){ $('#sheet').classList.add('open'); document.body.classList.add('sh'); }
+function closeSheet(){ $('#sheet').classList.remove('open'); document.body.classList.remove('sh'); }
+$('#shClose').onclick = () => { closeSheet(); const s = window.getSelection(); s && s.removeAllRanges(); };
+
+function linksHtml(p){
+  const q = encodeURIComponent(p), dash = encodeURIComponent(p.toLowerCase().replace(/\s+/g,'-'));
+  return `<div class="links">Другие словари:
+    <a href="https://dictionary.cambridge.org/dictionary/english/${dash}" target="_blank" rel="noopener">Cambridge</a>
+    <a href="https://www.merriam-webster.com/dictionary/${q}" target="_blank" rel="noopener">Merriam-Webster</a>
+    <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(p.toLowerCase().replace(/\s+/g,'_'))}" target="_blank" rel="noopener">Wiktionary</a></div>`;
+}
+
+async function lookup(phrase){
+  phrase = cleanPhrase(phrase);
+  if (!phrase) return;
+  cur = { phrase, def:'', trans:'' };
+  $('#shWord').textContent = phrase;
+  $('#shPh').textContent = '';
+  $('#shBody').innerHTML = '<div class="note">Ищу в словаре…</div>';
+  updateSaveBtn();
+  openSheet();
+  const myToken = phrase;
+  let data = null, used = phrase, failed = false;
+  try{
+    for (const c of candidates(phrase)){
+      data = await fetchDef(c);
+      if (data){ used = c; break; }
+    }
+  }catch(e){ failed = true; }
+  if (cur.phrase !== myToken) return;   // пока ждали, выбрали другое слово
+
+  let h = '';
+  if (data){
+    const e0 = data[0];
+    const ph = e0.phonetic || (e0.phonetics||[]).map(p => p.text).find(Boolean) || '';
+    $('#shPh').textContent = ph;
+    if (used.toLowerCase() !== phrase.toLowerCase()) h += `<div class="note">Начальная форма: <b>${esc(used)}</b></div>`;
+    let shown = 0;
+    for (const entry of data){
+      for (const m of (entry.meanings||[])){
+        if (shown >= 4) break;
+        shown++;
+        h += `<div class="pos">${esc(m.partOfSpeech||'')}</div>`;
+        (m.definitions||[]).slice(0,3).forEach((d,i) => {
+          if (!cur.def) cur.def = d.definition;
+          h += `<p class="def">${i+1}. ${esc(d.definition)}${d.example?'<span class="ex">“'+esc(d.example)+'”</span>':''}</p>`;
+        });
+        const syn = (m.synonyms||[]).slice(0,6);
+        if (syn.length) h += `<div class="syn">Synonyms: ${syn.map(s => `<button class="wordbtn" data-look="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
+      }
+    }
+  } else if (failed){
+    h += `<div class="note err">Не удалось связаться со словарём. Проверьте интернет.</div>`;
+  } else {
+    const words = phrase.split(' ').filter(w => /[A-Za-z]/.test(w));
+    if (words.length > 1){
+      h += `<div class="note">Целой фразы нет в простом словаре. Попробуйте ссылки ниже или посмотрите слова по отдельности:</div>
+        <div>${words.map(w => `<button class="wordbtn" data-look="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+    } else {
+      h += `<div class="note">Этого слова нет в словаре. Возможно, это имя или редкая форма. Попробуйте ссылки ниже.</div>`;
+    }
+  }
+  h += `<div id="transBox"></div>` + linksHtml(data ? used : phrase);
+  $('#shBody').innerHTML = h;
+  $('#shBody').scrollTop = 0;
+}
+
+// ---------- перевод (только по кнопке) ----------
+$('#shTrans').onclick = async () => {
+  const p = cur.phrase; if (!p) return;
+  const box = $('#transBox'); if (!box) return;
+  box.innerHTML = '<div class="trans">Перевожу…</div>';
+  const gLink = `<a href="https://translate.google.com/?sl=en&tl=ru&op=translate&text=${encodeURIComponent(p)}" target="_blank" rel="noopener">Google Переводчик</a>`;
+  try{
+    const r = await fetch('https://api.mymemory.translated.net/get?langpair=en|ru&q=' + encodeURIComponent(p));
+    const j = await r.json();
+    const t = j && j.responseData && j.responseData.translatedText;
+    if (cur.phrase !== p) return;
+    if (!t || j.responseStatus != 200) throw new Error('no');
+    cur.trans = t;
+    box.innerHTML = `<div class="trans">🇷🇺 ${esc(t)}</div><div class="links">Проверить в ${gLink}</div>`;
+    const v = state.vocab.find(v => v.w === p); if (v){ v.r = t; store.set('vocab', state.vocab); }
+  }catch(e){
+    box.innerHTML = `<div class="trans">Перевод сейчас недоступен. Откройте ${gLink}.</div>`;
+  }
+  $('#shBody').scrollTop = 0;
+};
+
+// ---------- мои слова ----------
+function updateSaveBtn(){
+  const has = state.vocab.some(v => v.w === cur.phrase);
+  $('#shSave').textContent = has ? '★ Сохранено' : '☆ В мои слова';
+}
+$('#shSave').onclick = () => {
+  const p = cur.phrase; if (!p) return;
+  const i = state.vocab.findIndex(v => v.w === p);
+  if (i >= 0) state.vocab.splice(i, 1);
+  else state.vocab.push({ w:p, d:cur.def, r:cur.trans, at:Date.now() });
+  store.set('vocab', state.vocab);
+  $('#vcount').textContent = state.vocab.length ? '('+state.vocab.length+')' : '';
+  updateSaveBtn();
+};
+
+// ---------- произношение ----------
+function speak(t){
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = 'en-US'; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find(v => /^en[-_](US|GB)/i.test(v.lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+$('#shSpeak').onclick = () => speak(cur.phrase);
+
+// Назад на телефоне закрывает словарь
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
